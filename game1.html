@@ -257,24 +257,41 @@
         [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.15,0.15,0.15,0.15,0,0,0,0,0,0],
         [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0.0,0.0,0,0,0,0,0,0],
         [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.0,0.0,0.0,0.0,0,0,0,0,0,0],
-        [0,0,0,0,1.2,1.2,1.2,1.2,0.9,0.9,0.6,0.6,0.3,0.3,0.0,0.0,0.0,0.0,0,0,0,0,0,0],
-        [0,0,0,0,1.2,1.2,1.2,1.2,0.9,0.9,0.6,0.6,0.3,0.3,0.0,0.0,0.0,0.0,0,0,0,0,0,0],
+        [0,0,0,0,1.2,1.2,1.2,1.2,1.1,1.1,1.0,-2.5,-2.5,0.2,0.0,0.0,0.0,0.0,0,0,0,0,0,0],
+        [0,0,0,0,1.2,1.2,1.2,1.2,1.1,1.1,1.0,-2.5,-2.5,0.2,0.0,0.0,0.0,0.0,0,0,0,0,0,0],
         [0,0,0,0,1.3,1.3,1.3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
         [0,0,0,0,1.4,1.4,1.4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
         [0,0,0,0,1.5,1.5,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
-        [0,0,0,0,1.5,1.5,1.5,1.2,1.2,0.9,0.9,0.6,0.6,0.3,0.3,0.1,0.1,0.4,0.4,0.15,0.15,0.15,0,0],
-        [0,0,0,0,1.5,1.5,1.5,1.2,1.2,0.9,0.9,0.6,0.6,0.3,0.3,0.1,0.1,0.4,0.4,0.15,0.15,0.15,0,0],
+        [0,0,0,0,1.5,1.5,1.5,1.2,1.2,0.9,0.9,0.6,0.6,0.4,0.3,-2.5,-2.5,0.8,0.8,0.2,0.2,0.2,0,0],
+        [0,0,0,0,1.5,1.5,1.5,1.2,1.2,0.9,0.9,0.6,0.6,0.4,0.3,-2.5,-2.5,0.8,0.8,0.2,0.2,0.2,0,0],
         [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
         [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
         [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
       ];
       const CEIL_Z = 2.8;
 
+      const JUMP_PADS = [
+        { x: 13.5, y: 15.0, cellX: 13, cellYs: [14, 15], vz: 7.4 },
+        { x: 14.5, y: 20.0, cellX: 14, cellYs: [19, 20], vz: 7.0 }
+      ];
+
       function getFloorHeight(x, y) {
         const mx = Math.floor(x);
         const my = Math.floor(y);
         if (mx < 0 || my < 0 || mx >= MAP_W || my >= MAP_H) return 0;
         return HEIGHT_MAP[my][mx];
+      }
+
+      function isPit(x, y) {
+        return getFloorHeight(x, y) <= -1.0;
+      }
+
+      function isJumpPadCell(mx, my) {
+        return JUMP_PADS.some((jp) => jp.cellX === mx && jp.cellYs.includes(my));
+      }
+
+      function isOnJumpPad(x, y) {
+        return isJumpPadCell(Math.floor(x), Math.floor(y));
       }
 
       const GOAL = { x: 21.0, y: 20.0, radius: 1.05 };
@@ -423,6 +440,9 @@
         pickup: () => {
           playTone(520, 880, 0.14, "sine", 0.13);
         },
+        jumpPad: () => {
+          playTone(240, 860, 0.22, "triangle", 0.18);
+        },
         goal: () => {
           playTone(523, 523, 0.12, "triangle", 0.15);
           setTimeout(() => playTone(659, 659, 0.12, "triangle", 0.15), 110);
@@ -446,11 +466,11 @@
         { x: 16.5, y: 8.5 },
         { x: 16.5, y: 11.5 },
         { x: 16.0, y: 14.5 },
-        { x: 11.5, y: 14.8 },
+        { x: 9.2, y: 14.8 },
         { x: 7.5, y: 15.0 },
         { x: 5.0, y: 17.5 },
         { x: 9.5, y: 19.8 },
-        { x: 14.5, y: 20.0 },
+        { x: 12.2, y: 20.0 },
         { x: 18.5, y: 19.8 }
       ];
 
@@ -460,10 +480,10 @@
         { x: 10.2, y: 3.8 },
         { x: 11.5, y: 9.5 },
         { x: 17.5, y: 9.8 },
-        { x: 14.2, y: 15.6 },
+        { x: 14.5, y: 15.0 },
         { x: 9.2, y: 14.2 },
         { x: 6.5, y: 19.2 },
-        { x: 16.8, y: 20.4 }
+        { x: 17.5, y: 20.0 }
       ];
 
       const PICKUP_SPAWNS = [
@@ -478,6 +498,9 @@
           y: 2.0,
           z: 0.0,
           vz: 0.0,
+          lastSafeX: 2.2,
+          lastSafeY: 2.0,
+          lastSafeZ: 0.0,
           pitch: 0.0,
           angle: 0,
           hp: 100,
@@ -640,28 +663,34 @@
         return MAP[my][mx] !== 0;
       }
 
-      function isBlocked(x, y, currentZ) {
+      function isBlocked(x, y, currentZ, isEnemy = false) {
         if (isWall(x, y)) return true;
-        return getFloorHeight(x, y) - currentZ > 0.55;
+        const h = getFloorHeight(x, y);
+        if (isEnemy) {
+          // Enemies never fall into pits, step onto jump pads, or drop/float off ledges
+          if (h <= -1.0 || isOnJumpPad(x, y)) return true;
+          return Math.abs(h - currentZ) > 0.55;
+        }
+        return h - currentZ > 0.55;
       }
 
-      function moveWithCollision(entity, dx, dy, radius) {
+      function moveWithCollision(entity, dx, dy, radius, isEnemy = false) {
         const ez = entity.z || 0;
         const nx = entity.x + dx;
         if (
-          !isBlocked(nx - radius, entity.y - radius, ez) &&
-          !isBlocked(nx + radius, entity.y - radius, ez) &&
-          !isBlocked(nx - radius, entity.y + radius, ez) &&
-          !isBlocked(nx + radius, entity.y + radius, ez)
+          !isBlocked(nx - radius, entity.y - radius, ez, isEnemy) &&
+          !isBlocked(nx + radius, entity.y - radius, ez, isEnemy) &&
+          !isBlocked(nx - radius, entity.y + radius, ez, isEnemy) &&
+          !isBlocked(nx + radius, entity.y + radius, ez, isEnemy)
         ) {
           entity.x = nx;
         }
         const ny = entity.y + dy;
         if (
-          !isBlocked(entity.x - radius, ny - radius, ez) &&
-          !isBlocked(entity.x + radius, ny - radius, ez) &&
-          !isBlocked(entity.x - radius, ny + radius, ez) &&
-          !isBlocked(entity.x + radius, ny + radius, ez)
+          !isBlocked(entity.x - radius, ny - radius, ez, isEnemy) &&
+          !isBlocked(entity.x + radius, ny - radius, ez, isEnemy) &&
+          !isBlocked(entity.x - radius, ny + radius, ez, isEnemy) &&
+          !isBlocked(entity.x + radius, ny + radius, ez, isEnemy)
         ) {
           entity.y = ny;
         }
@@ -753,11 +782,12 @@
           bestEnemy.hitFlash = 0.14;
           player.hitMarker = 0.16;
 
-          // Knockback enemy slightly
+          // Knockback enemy slightly (keeping enemy on safe ground)
           const kdx = bestEnemy.x - player.x;
           const kdy = bestEnemy.y - player.y;
           const kd = Math.hypot(kdx, kdy) || 1;
-          moveWithCollision(bestEnemy, (kdx / kd) * 0.25, (kdy / kd) * 0.25, bestEnemy.radius);
+          moveWithCollision(bestEnemy, (kdx / kd) * 0.25, (kdy / kd) * 0.25, bestEnemy.radius, true);
+          bestEnemy.z = getFloorHeight(bestEnemy.x, bestEnemy.y);
 
           if (bestEnemy.hp <= 0) {
             bestEnemy.alive = false;
@@ -823,7 +853,7 @@
           player.bobAmount = Math.max(0, player.bobAmount - dt * 6);
         }
 
-        // Vertical elevation & gravity
+        // Vertical elevation, jump pads, pits & gravity
         const r = 0.22;
         const groundZ = Math.max(
           getFloorHeight(player.x, player.y),
@@ -833,7 +863,31 @@
           getFloorHeight(player.x + r, player.y + r)
         );
         const prevZ = player.z;
-        if (groundZ > player.z && groundZ - player.z <= 0.55) {
+
+        // Record last safe ground position before pits
+        if (!isPit(player.x, player.y) && !isOnJumpPad(player.x, player.y) && Math.abs(player.z - groundZ) < 0.08 && groundZ >= 0) {
+          player.lastSafeX = player.x;
+          player.lastSafeY = player.y;
+          player.lastSafeZ = groundZ;
+        }
+
+        // Check Jump Pads
+        const pad = JUMP_PADS.find(
+          (jp) => jp.cellX === Math.floor(player.x) && jp.cellYs.includes(Math.floor(player.y))
+        );
+        if (pad && player.z <= groundZ + 0.2 && player.vz <= 0.5) {
+          player.z = groundZ + 0.05;
+          player.vz = pad.vz;
+          sfx.jumpPad();
+        } else if (player.vz > 0) {
+          // Rising in mid-air
+          player.vz -= 16.0 * dt;
+          player.z += player.vz * dt;
+          if (player.z <= groundZ) {
+            player.z = groundZ;
+            player.vz = 0;
+          }
+        } else if (groundZ > player.z && groundZ - player.z <= 0.55) {
           // Smoothly climb stairs/slopes
           player.z = Math.min(groundZ, player.z + 7.5 * dt);
           player.vz = 0;
@@ -845,6 +899,22 @@
             player.vz = 0;
           }
         }
+
+        // Pit fall check
+        if (player.z < -0.95) {
+          player.hp = Math.max(0, player.hp - 20);
+          player.hurtFlash = 0.35;
+          sfx.hurt();
+          if (player.hp <= 0) {
+            endGame(false);
+            return;
+          }
+          player.x = player.lastSafeX;
+          player.y = player.lastSafeY;
+          player.z = player.lastSafeZ;
+          player.vz = 0;
+        }
+
         // Subtle pitch tilt when going up/down
         const targetPitch = Math.max(-28, Math.min(28, (player.z - prevZ) / Math.max(dt, 0.001) * 4.5));
         player.pitch += (targetPitch - player.pitch) * Math.min(1, dt * 8);
@@ -883,7 +953,8 @@
                 e,
                 (dx / dist) * e.speed * dt,
                 (dy / dist) * e.speed * dt,
-                e.radius
+                e.radius,
+                true
               );
               e.z = getFloorHeight(e.x, e.y);
             }
@@ -1029,9 +1100,11 @@
             zBuffer[xStart + s] = perpDist;
           }
 
-          // 1. Draw hit wall from bottom (0) to CEIL_Z
+          // 1. Draw hit wall from bottom (lowest adjacent floor) to CEIL_Z
+          const lastFloorZ = segments.length > 0 ? segments[segments.length - 1].floorZ : 0;
+          const wallBotZ = Math.min(0.0, lastFloorZ);
           const wallTopY = horizon + ((eyeZ - CEIL_Z) * H) / perpDist;
-          const wallBotY = horizon + ((eyeZ - 0.0) * H) / perpDist;
+          const wallBotY = horizon + ((eyeZ - wallBotZ) * H) / perpDist;
           const wallH = wallBotY - wallTopY;
 
           let wallX;
@@ -1066,12 +1139,23 @@
             if (yNear > yFar) {
               const checker = (seg.mx + seg.my) & 1;
               const shade = Math.max(0.22, 1 - pExit / 16);
-              const elevBoost = Math.floor(seg.floorZ * 32);
-              const baseR = (checker ? 42 : 34) + elevBoost;
-              const baseG = (checker ? 50 : 41) + elevBoost;
-              const baseB = (checker ? 68 : 56) + elevBoost;
-              ctx.fillStyle = `rgb(${Math.floor(baseR * shade)}, ${Math.floor(baseG * shade)}, ${Math.floor(baseB * shade)})`;
-              ctx.fillRect(xStart, yFar, stripW, yNear - yFar + 1);
+              if (seg.floorZ <= -1.0) {
+                // Pit abyss
+                ctx.fillStyle = `rgb(${Math.floor((checker ? 45 : 30) * shade)}, 8, 16)`;
+                ctx.fillRect(xStart, yFar, stripW, yNear - yFar + 1);
+              } else if (isJumpPadCell(seg.mx, seg.my)) {
+                // Glowing Jump Pad tile
+                const pulse = 0.75 + 0.25 * Math.sin(elapsedTime * 8);
+                ctx.fillStyle = `rgb(${Math.floor(210 * shade * pulse)}, ${Math.floor(45 * shade)}, ${Math.floor(220 * shade * pulse)})`;
+                ctx.fillRect(xStart, yFar, stripW, yNear - yFar + 1);
+              } else {
+                const elevBoost = Math.floor(seg.floorZ * 32);
+                const baseR = (checker ? 42 : 34) + elevBoost;
+                const baseG = (checker ? 50 : 41) + elevBoost;
+                const baseB = (checker ? 68 : 56) + elevBoost;
+                ctx.fillStyle = `rgb(${Math.floor(baseR * shade)}, ${Math.floor(baseG * shade)}, ${Math.floor(baseB * shade)})`;
+                ctx.fillRect(xStart, yFar, stripW, yNear - yFar + 1);
+              }
             }
 
             // Step riser face if this tile is higher than the tile in front of it
@@ -1082,10 +1166,15 @@
                 const yStepBot = horizon + ((eyeZ - frontZ) * H) / pEnter;
                 if (yStepBot > yStepTop) {
                   const shade = Math.max(0.25, 1 - pEnter / 15) * (seg.exitSide === 1 ? 0.82 : 1.0);
-                  ctx.fillStyle = `rgb(${Math.floor(75 * shade)}, ${Math.floor(95 * shade)}, ${Math.floor(130 * shade)})`;
+                  const isPitEdge = frontZ <= -1.0;
+                  ctx.fillStyle = isPitEdge
+                    ? `rgb(${Math.floor(110 * shade)}, ${Math.floor(25 * shade)}, ${Math.floor(45 * shade)})`
+                    : `rgb(${Math.floor(75 * shade)}, ${Math.floor(95 * shade)}, ${Math.floor(130 * shade)})`;
                   ctx.fillRect(xStart, yStepTop, stripW, yStepBot - yStepTop + 1);
                   // Highlight top edge of step
-                  ctx.fillStyle = `rgba(77, 238, 234, ${(0.45 * shade).toFixed(2)})`;
+                  ctx.fillStyle = isPitEdge
+                    ? `rgba(255, 70, 85, ${(0.65 * shade).toFixed(2)})`
+                    : `rgba(77, 238, 234, ${(0.45 * shade).toFixed(2)})`;
                   ctx.fillRect(xStart, yStepTop, stripW, Math.max(1, (yStepBot - yStepTop) * 0.14));
                 }
               }
@@ -1095,6 +1184,17 @@
 
         // Collect all sprites (enemies, projectiles, pickups, goal beacon)
         const sprites = [];
+
+        // Jump Pads
+        for (const jp of JUMP_PADS) {
+          sprites.push({
+            kind: "jumppad",
+            x: jp.x,
+            y: jp.y,
+            z: getFloorHeight(jp.x, jp.y),
+            dist: Math.hypot(jp.x - player.x, jp.y - player.y)
+          });
+        }
 
         // Goal Beacon
         sprites.push({
@@ -1287,6 +1387,17 @@
           ctx.fillStyle = "#06d6a0";
           ctx.fillRect(screenX - box * 0.12, by + box * 0.15, box * 0.24, box * 0.7);
           ctx.fillRect(screenX - box * 0.35, by + box * 0.38, box * 0.7, box * 0.24);
+        } else if (sp.kind === "jumppad") {
+          const lift = ((elapsedTime * 2.2) % 1) * size * 0.45;
+          ctx.strokeStyle = "#f72585";
+          ctx.lineWidth = Math.max(2, size * 0.05);
+          ctx.strokeRect(screenX - size * 0.32, baseY - size * 0.14 - lift, size * 0.64, size * 0.14);
+          ctx.strokeStyle = "#4deeea";
+          ctx.beginPath();
+          ctx.moveTo(screenX - size * 0.18, baseY - size * 0.25 - lift * 0.7);
+          ctx.lineTo(screenX, baseY - size * 0.42 - lift * 0.7);
+          ctx.lineTo(screenX + size * 0.18, baseY - size * 0.25 - lift * 0.7);
+          ctx.stroke();
         } else if (sp.kind === "goal") {
           const pulse = 0.7 + 0.3 * Math.sin(elapsedTime * 6);
           ctx.fillStyle = `rgba(6, 214, 160, ${0.45 * pulse})`;
@@ -1444,6 +1555,12 @@
           for (let x = 0; x < MAP_W; x++) {
             if (MAP[y][x] > 0) {
               ctx.fillStyle = "#526078";
+              ctx.fillRect(mx0 + x * cell, my0 + y * cell, cell, cell);
+            } else if (HEIGHT_MAP[y][x] <= -1.0) {
+              ctx.fillStyle = "#4a0e22";
+              ctx.fillRect(mx0 + x * cell, my0 + y * cell, cell, cell);
+            } else if (isJumpPadCell(x, y)) {
+              ctx.fillStyle = "#f72585";
               ctx.fillRect(mx0 + x * cell, my0 + y * cell, cell, cell);
             } else if (HEIGHT_MAP[y][x] > 0) {
               const lv = Math.min(255, Math.floor(30 + HEIGHT_MAP[y][x] * 60));
